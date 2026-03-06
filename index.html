@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de XP - Família de Jogo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap');
+        
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #1e293b;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        input, select, textarea {
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
+            color: #f1f5f9 !important;
+            font-size: 1.1rem !important;
+        }
+        .xp-text {
+            color: #22c55e;
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-lg glass-panel rounded-lg p-6 md:p-8">
+        <header class="text-center mb-6 border-b border-slate-800 pb-4">
+            <h1 class="text-3xl font-bold tracking-tighter uppercase italic">Registro de Atividades</h1>
+            <p class="text-slate-500 text-sm tracking-widest uppercase">Sistema de Progressão Lenta</p>
+        </header>
+
+        <form id="xpForm" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs text-slate-400 uppercase mb-1">Nome do Operador</label>
+                    <input type="text" id="nome" required class="w-full rounded p-2 focus:border-green-500 outline-none transition-all">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs text-slate-400 uppercase mb-1">ID Identificador</label>
+                    <input type="number" id="id" required class="w-full rounded p-2 focus:border-green-500 outline-none transition-all">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 uppercase mb-1">Função Atual</label>
+                <select id="funcao" required class="w-full rounded p-2 outline-none">
+                    <option value="" disabled selected>-- Selecione --</option>
+                    <option>Organizador</option><option>Recrutador</option><option>Divulgador</option>
+                    <option>Segurança</option><option>Vigilante</option><option>Auxiliar</option>
+                    <option>Instrutor</option><option>Recepcionista</option><option>Mediador</option>
+                    <option>Analista</option><option>Gerenciador</option><option>Moderador</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 uppercase mb-1">Ação Executada</label>
+                <select id="acao" required class="w-full rounded p-2 outline-none" onchange="atualizarInterface()">
+                    <option value="" disabled selected>-- O que foi feito? --</option>
+                    <option value="Entrou na família">Entrou na família</option>
+                    <option value="Recrutou membro">Recrutou membro</option>
+                    <option value="Ficou 30 minutos online">Ficou 30 minutos online</option>
+                    <option value="Organizou evento">Organizou evento</option>
+                    <option value="Treinou membro">Treinou membro</option>
+                    <option value="Resolveu conflito">Resolveu conflito</option>
+                    <option value="Divulgou a família">Divulgou a família</option>
+                    <option value="Ajudou membro">Ajudou membro</option>
+                    <option value="Fez vigilância">Fez vigilância</option>
+                    <option value="Fez análise">Fez análise</option>
+                    <option value="Aplicou moderação">Aplicou moderação</option>
+                </select>
+            </div>
+
+            <!-- Multiplicador (Quantidade) -->
+            <div id="areaQtd" class="hidden">
+                <label class="block text-xs text-slate-400 uppercase mb-1">Quantidade (Vezes que realizou)</label>
+                <input type="number" id="qtd" value="1" min="1" class="w-full rounded p-2 outline-none" oninput="atualizarInterface()">
+            </div>
+
+            <div id="campoExtraRecruta" class="hidden">
+                <label class="block text-xs text-slate-400 uppercase mb-1">ID(s) do(s) Novo(s) Membro(s)</label>
+                <input type="text" id="idNovoMembro" placeholder="Ex: 102, 105..." class="w-full rounded p-2">
+            </div>
+
+            <!-- Calculadora em Tempo Real -->
+            <div id="previewXP" class="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between items-center hidden">
+                <span class="text-sm uppercase text-slate-400">XP a ser creditado:</span>
+                <span class="text-xl font-bold xp-text">+<span id="valorFinalXP">0</span> XP</span>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 uppercase mb-1">Prova do Serviço (Upload)</label>
+                <input type="file" id="prova" accept="image/*" class="hidden" onchange="validarUpload()">
+                <button type="button" onclick="document.getElementById('prova').click()" class="w-full border border-dashed border-slate-600 p-4 rounded text-slate-400 hover:bg-slate-800 transition-all" id="uploadLabel">
+                    Clique para anexar imagem
+                </button>
+            </div>
+
+            <button type="button" id="enviarBtn" onclick="enviarRelatorio()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded uppercase tracking-widest shadow-lg shadow-green-900/20 active:scale-95 transition-all">
+                Enviar Relatório
+            </button>
+        </form>
+
+        <div id="statusMsg" class="mt-4 text-center text-sm hidden"></div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1479268013814448200/_qhwmgJFg-UXoHGhO_NRX5tXEvFQZyBkoyUZzsMcrRPYk_-W_3kN17TS5k61ULA5h8D_";
+
+        // TABELA DE VALORES RIGOROSA (XP BAIXO)
+        const VALORES = {
+            "Entrou na família": 1,
+            "Recrutou membro": 2, // Conforme pedido: +2 por recruta
+            "Ficou 30 minutos online": 1,
+            "Organizou evento": 5,
+            "Treinou membro": 2,
+            "Resolveu conflito": 3,
+            "Divulgou a família": 2,
+            "Ajudou membro": 1,
+            "Fez vigilância": 2,
+            "Fez análise": 3,
+            "Aplicou moderação": 3
+        };
+
+        function atualizarInterface() {
+            const acao = document.getElementById('acao').value;
+            const qtd = parseInt(document.getElementById('qtd').value) || 1;
+            const valorBase = VALORES[acao] || 0;
+            const total = valorBase * qtd;
+
+            // Mostrar preview de XP
+            if(acao) {
+                document.getElementById('previewXP').classList.remove('hidden');
+                document.getElementById('valorFinalXP').innerText = total;
+                document.getElementById('areaQtd').classList.remove('hidden');
+            }
+
+            // Campos específicos
+            document.getElementById('campoExtraRecruta').classList.toggle('hidden', acao !== "Recrutou membro");
+        }
+
+        function validarUpload() {
+            const file = document.getElementById('prova').files[0];
+            if(file) document.getElementById('uploadLabel').innerText = "✅ " + file.name;
+        }
+
+        async function enviarRelatorio() {
+            const btn = document.getElementById('enviarBtn');
+            const status = document.getElementById('statusMsg');
+            
+            const form = {
+                nome: document.getElementById('nome').value,
+                id: document.getElementById('id').value,
+                funcao: document.getElementById('funcao').value,
+                acao: document.getElementById('acao').value,
+                qtd: document.getElementById('qtd').value,
+                recrutas: document.getElementById('idNovoMembro').value,
+                arquivo: document.getElementById('prova').files[0]
+            };
+
+            if(!form.nome || !form.id || !form.acao || !form.arquivo) {
+                alert("Preencha os dados e anexe a prova!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "ENVIANDO...";
+
+            const xpUnitario = VALORES[form.acao];
+            const xpTotal = xpUnitario * form.qtd;
+
+            const formData = new FormData();
+            
+            const embed = {
+                title: "📁 RELATÓRIO DE ATIVIDADE - AUDITORIA XP",
+                color: 15844367, // Dourado
+                fields: [
+                    { name: "👤 Operador", value: `${form.nome} [ID: ${form.id}]`, inline: true },
+                    { name: "🛡️ Função", value: form.funcao, inline: true },
+                    { name: "📋 Ação Realizada", value: form.acao, inline: false },
+                    { name: "📈 Cálculo de XP", value: `Qtd: ${form.qtd}x | Valor: ${xpUnitario} XP cada\n**Total: +${xpTotal} XP**`, inline: false }
+                ],
+                footer: { text: "Protocolo de Progressão Lenta - Família" },
+                timestamp: new Date()
+            };
+
+            if(form.acao === "Recrutou membro") {
+                embed.fields.push({ name: "🆔 Novos IDs", value: form.recrutas || "Não informado", inline: true });
+            }
+
+            formData.append('payload_json', JSON.stringify({ embeds: [embed] }));
+            formData.append('file', form.arquivo);
+
+            try {
+                const res = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+                if(res.ok) {
+                    status.innerText = "✅ RELATÓRIO ENVIADO COM SUCESSO!";
+                    status.className = "mt-4 text-center text-green-500 font-bold";
+                    status.classList.remove('hidden');
+                    document.getElementById('xpForm').reset();
+                    document.getElementById('previewXP').classList.add('hidden');
+                    document.getElementById('areaQtd').classList.add('hidden');
+                } else { throw new Error(); }
+            } catch (e) {
+                status.innerText = "❌ FALHA NO ENVIO!";
+                status.className = "mt-4 text-center text-red-500 font-bold";
+                status.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "ENVIAR RELATÓRIO";
+            }
+        }
+    </script>
+</body>
+</html>
+
