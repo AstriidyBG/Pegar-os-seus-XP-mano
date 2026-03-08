@@ -3,131 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de XP - Família de Jogo</title>
+    <title>IMPÉRIO TNT-LUX - AUDITORIA PREMIUM</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Montserrat:wght@300;600&display=swap');
         
+        :root {
+            --lux-purple: #a855f7;
+            --lux-glow: rgba(168, 85, 247, 0.6);
+            --lux-deep: #0f0719;
+        }
+
         body {
-            background-color: #020617;
+            background-color: #05010a;
+            background-image: 
+                radial-gradient(circle at 50% -20%, #2e1065 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, #1e1b4b 0%, transparent 30%);
             color: #f8fafc;
-            font-family: 'Rajdhani', sans-serif;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; 
+            margin: 0;
+            height: 100vh;
         }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid #1e293b;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+        /* --- BACKGROUND PARTICLES --- */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
         }
-        input, select, textarea {
-            background: #0f172a !important;
-            border: 1px solid #334155 !important;
-            color: #f1f5f9 !important;
-            font-size: 1.1rem !important;
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            filter: blur(1px);
+            animation: float 15s infinite linear;
         }
-        .xp-text {
-            color: #22c55e;
-            text-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
         }
+
+        /* --- LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #05010a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease-in-out, visibility 1s;
+        }
+
+        .diamond-loader {
+            width: 80px;
+            height: 80px;
+            background: var(--lux-purple);
+            transform: rotate(45deg);
+            box-shadow: 0 0 50px var(--lux-purple);
+            animation: diamondPulse 1.5s infinite ease-in-out;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .diamond-loader::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 2px solid white;
+        }
+
+        @keyframes diamondPulse {
+            0%, 100% { transform: rotate(45deg) scale(1); opacity: 0.8; }
+            50% { transform: rotate(45deg) scale(1.2); opacity: 1; filter: brightness(1.5); }
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 5px;
+            color: white;
+            text-shadow: 0 0 10px var(--lux-purple);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 12px 40px;
+            border: 2px solid var(--lux-purple);
+            background: rgba(168, 85, 247, 0.1);
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            background: var(--lux-purple);
+            box-shadow: 0 0 30px var(--lux-purple);
+            transform: scale(1.1);
+        }
+
+        /* --- APP CONTENT --- */
+        #app-content {
+            opacity: 0;
+            transition: opacity 2s ease;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 10;
+            position: relative;
+        }
+
+        .glass-card {
+            background: rgba(15, 7, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+            position: relative;
+            animation: slideUp 1s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .text-3d {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff 30%, #a855f7 60%, #4c1d95 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px var(--lux-glow));
+            letter-spacing: 3px;
+        }
+
+        .input-premium {
+            background: rgba(0, 0, 0, 0.6) !important;
+            border: 1px solid rgba(168, 85, 247, 0.1) !important;
+            color: #fff !important;
+            transition: all 0.4s ease;
+        }
+
+        .input-premium:focus {
+            border-color: var(--lux-purple) !important;
+            box-shadow: 0 0 25px var(--lux-glow);
+            outline: none;
+            transform: translateY(-2px);
+            background: rgba(20, 10, 30, 0.8) !important;
+        }
+
+        .btn-lux {
+            background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-lux::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-lux:hover::before { left: 100%; }
+
+        .btn-lux:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 40px var(--lux-purple);
+            transform: scale(1.02);
+            letter-spacing: 3px;
+        }
+
+        /* --- PREVIEW ANIMATION --- */
+        #previewXP {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- MUSIC BARS --- */
+        .music-wave {
+            display: flex;
+            gap: 4px;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            height: 25px;
+            align-items: flex-end;
+            z-index: 100;
+        }
+        .bar {
+            width: 4px;
+            background: var(--lux-purple);
+            border-radius: 2px;
+            animation: wave 0.6s infinite alternate;
+            box-shadow: 0 0 10px var(--lux-purple);
+        }
+
+        @keyframes wave {
+            0% { height: 5px; opacity: 0.5; }
+            100% { height: 25px; opacity: 1; }
+        }
+
+        /* --- STAGGERED ANIMATIONS FOR FORM --- */
+        .reveal-1 { animation-delay: 0.1s; }
+        .reveal-2 { animation-delay: 0.2s; }
+        .reveal-3 { animation-delay: 0.3s; }
+        .reveal-4 { animation-delay: 0.4s; }
+
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body>
 
-    <div class="w-full max-w-lg glass-panel rounded-lg p-6 md:p-8">
-        <header class="text-center mb-6 border-b border-slate-800 pb-4">
-            <h1 class="text-3xl font-bold tracking-tighter uppercase italic">Registro de Atividades</h1>
-            <p class="text-slate-500 text-sm tracking-widest uppercase">Sistema de Progressão Lenta</p>
-        </header>
+    <!-- PARTICULAS DE FUNDO -->
+    <div class="particles" id="particles-container"></div>
 
-        <form id="xpForm" class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-                <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs text-slate-400 uppercase mb-1">Nome do Operador</label>
-                    <input type="text" id="nome" required class="w-full rounded p-2 focus:border-green-500 outline-none transition-all">
+    <!-- TELA DE CARREGAMENTO -->
+    <div id="loading-screen">
+        <div class="diamond-loader"></div>
+        <h1 class="loading-text text-xl">INITIALIZING IMPÉRIO</h1>
+        <button id="start-btn" class="start-btn" onclick="iniciarSistema()">CONECTAR AO SISTEMA</button>
+    </div>
+
+    <!-- AUDIO (OCULTO) -->
+    <audio id="bg-music" loop>
+        <source src="https://yt1s-worker-5.dlsrv.online/convert?id=4c1442425c1a69635f4243400a177c70050119001e087d700d0f0700001727345958525c0f51377c705b596f726266177e7f5579525c11717c705909001e3639470b0607070b637107060000060c6667445f500d64016731405f4d794242093443755253005522365f0070685b40651e65624f58645d272956075e64420802674453540d0567153b0f5a4252087b22186f530554516e237660636d5c40710c2a6800525e57673b727169765a077712675e400a66035c63186f4f5342744866711a5b03020148062a40141b1252512733564252120a0b61711b1451595c5d3d205a53150a124c322a52165e44105e212e5a1643585518203556444d10186b3f2e40535310161821244153455219187e6165595a515e181d204453595d555620225f161f495f4d273455531e1e5d4860634a" type="audio/mpeg">
+    </audio>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div id="app-content">
+        <div class="w-full max-w-xl glass-card rounded-3xl p-10 my-10">
+            <header class="text-center mb-12 animate-fade-in">
+                <div class="mb-4">
+                    <h2 class="text-3d text-5xl md:text-6xl tracking-tighter">IMPÉRIO</h2>
+                    <h3 class="text-3d text-3xl md:text-4xl opacity-80 italic">TNT-LUX</h3>
                 </div>
-                <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs text-slate-400 uppercase mb-1">ID Identificador</label>
-                    <input type="number" id="id" required class="w-full rounded p-2 focus:border-green-500 outline-none transition-all">
+                <div class="h-[3px] w-56 bg-gradient-to-r from-transparent via-purple-500 to-transparent mx-auto"></div>
+                <p class="text-[11px] mt-6 tracking-[0.6em] text-purple-300 font-bold uppercase animate-pulse">Protocolo Auditoria de Elite</p>
+            </header>
+
+            <form id="xpForm" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="reveal-1">
+                        <label class="block text-[11px] font-black uppercase mb-3 text-purple-400 tracking-widest">Codinome</label>
+                        <input type="text" id="nome" required placeholder="IDENTIDADE" class="w-full p-4 input-premium rounded-xl">
+                    </div>
+                    <div class="reveal-1">
+                        <label class="block text-[11px] font-black uppercase mb-3 text-purple-400 tracking-widest">Registo ID</label>
+                        <input type="number" id="id" required placeholder="ID" class="w-full p-4 input-premium rounded-xl">
+                    </div>
                 </div>
-            </div>
 
-            <div>
-                <label class="block text-xs text-slate-400 uppercase mb-1">Função Atual</label>
-                <select id="funcao" required class="w-full rounded p-2 outline-none">
-                    <option value="" disabled selected>-- Selecione --</option>
-                    <option>Organizador</option><option>Recrutador</option><option>Divulgador</option>
-                    <option>Segurança</option><option>Vigilante</option><option>Auxiliar</option>
-                    <option>Instrutor</option><option>Recepcionista</option><option>Mediador</option>
-                    <option>Analista</option><option>Gerenciador</option><option>Moderador</option>
-                </select>
-            </div>
+                <div class="reveal-2">
+                    <label class="block text-[11px] font-black uppercase mb-3 text-purple-400 tracking-widest">Missão Estratégica</label>
+                    <select id="acao" required class="w-full p-4 input-premium rounded-xl cursor-pointer" onchange="atualizarInterface()">
+                        <option value="" disabled selected>-- SELECIONE A OPERAÇÃO --</option>
+                        <option value="Recrutar membro">💎 Recrutar membro novo (+5 XP)</option>
+                        <option value="Check-in">✨ Fazer check-in na família (+2 XP)</option>
+                        <option value="Reunião/Evento">🏛️ Participar de reunião/evento (+5 XP)</option>
+                        <option value="Ajudar tarefa">🛠️ Ajudar em tarefa da família (+5 XP)</option>
+                        <option value="Resolver tretas">⚔️ Resolver tretas/discussões (+13 XP)</option>
+                        <option value="Ativo da semana">🌟 Membro mais ativo da semana (+10 XP)</option>
+                        <option value="3 Missões/Dia">⚡ Cumprir 3 missões no mesmo dia (+5 XP)</option>
+                        <option value="Atividade entre membros">🤝 Atividade entre membros (+2 XP)</option>
+                    </select>
+                </div>
 
-            <div>
-                <label class="block text-xs text-slate-400 uppercase mb-1">Ação Executada</label>
-                <select id="acao" required class="w-full rounded p-2 outline-none" onchange="atualizarInterface()">
-                    <option value="" disabled selected>-- O que foi feito? --</option>
-                    <option value="Entrou na família">Entrou na família</option>
-                    <option value="Recrutou membro">Recrutou membro</option>
-                    <option value="Ficou 30 minutos online">Ficou 30 minutos online</option>
-                    <option value="Organizou evento">Organizou evento</option>
-                    <option value="Treinou membro">Treinou membro</option>
-                    <option value="Resolveu conflito">Resolveu conflito</option>
-                    <option value="Divulgou a família">Divulgou a família</option>
-                    <option value="Ajudou membro">Ajudou membro</option>
-                    <option value="Fez vigilância">Fez vigilância</option>
-                    <option value="Fez análise">Fez análise</option>
-                    <option value="Aplicou moderação">Aplicou moderação</option>
-                </select>
-            </div>
+                <div id="areaQtd" class="hidden reveal-2">
+                    <label class="block text-[11px] font-black uppercase mb-3 text-purple-400 tracking-widest">Volume da Operação</label>
+                    <input type="number" id="qtd" value="1" min="1" class="w-full p-4 input-premium rounded-xl" oninput="atualizarInterface()">
+                </div>
 
-            <!-- Multiplicador (Quantidade) -->
-            <div id="areaQtd" class="hidden">
-                <label class="block text-xs text-slate-400 uppercase mb-1">Quantidade (Vezes que realizou)</label>
-                <input type="number" id="qtd" value="1" min="1" class="w-full rounded p-2 outline-none" oninput="atualizarInterface()">
-            </div>
+                <div id="previewXP" class="hidden bg-gradient-to-br from-purple-900/40 to-black p-8 rounded-2xl border border-purple-500/40 flex justify-between items-center relative overflow-hidden shadow-2xl">
+                    <div class="z-10">
+                        <span class="text-[11px] uppercase font-black text-purple-400 block tracking-widest">Recompensa Estimada</span>
+                        <span class="text-xs text-white/50 italic font-light">Crédito de Prestígio Aplicado</span>
+                    </div>
+                    <div class="z-10">
+                        <span class="text-5xl font-black text-white italic drop-shadow-[0_0_20px_#a855f7]">+<span id="valorFinalXP">0</span> XP</span>
+                    </div>
+                    <!-- Brilho que passa -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 translate-x-full animate-[shimmer_3s_infinite]"></div>
+                </div>
 
-            <div id="campoExtraRecruta" class="hidden">
-                <label class="block text-xs text-slate-400 uppercase mb-1">ID(s) do(s) Novo(s) Membro(s)</label>
-                <input type="text" id="idNovoMembro" placeholder="Ex: 102, 105..." class="w-full rounded p-2">
-            </div>
+                <div class="relative reveal-3">
+                    <input type="file" id="prova" accept="image/*" class="hidden" onchange="validarUpload()">
+                    <button type="button" onclick="document.getElementById('prova').click()" class="w-full bg-black/50 border-2 border-dashed border-purple-500/30 hover:border-purple-500 hover:bg-purple-950/20 p-10 rounded-2xl text-purple-200 transition-all flex flex-col items-center group shadow-inner" id="uploadLabel">
+                        <span class="text-4xl mb-3 group-hover:scale-125 group-hover:rotate-12 transition-all duration-500">💎</span>
+                        <span class="text-[11px] font-black tracking-[0.4em]">CARREGAR EVIDÊNCIA DE ELITE</span>
+                    </button>
+                </div>
 
-            <!-- Calculadora em Tempo Real -->
-            <div id="previewXP" class="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between items-center hidden">
-                <span class="text-sm uppercase text-slate-400">XP a ser creditado:</span>
-                <span class="text-xl font-bold xp-text">+<span id="valorFinalXP">0</span> XP</span>
-            </div>
-
-            <div>
-                <label class="block text-xs text-slate-400 uppercase mb-1">Prova do Serviço (Upload)</label>
-                <input type="file" id="prova" accept="image/*" class="hidden" onchange="validarUpload()">
-                <button type="button" onclick="document.getElementById('prova').click()" class="w-full border border-dashed border-slate-600 p-4 rounded text-slate-400 hover:bg-slate-800 transition-all" id="uploadLabel">
-                    Clique para anexar imagem
+                <button type="button" id="enviarBtn" onclick="enviarRelatorio()" class="w-full btn-lux py-6 rounded-2xl text-sm reveal-4">
+                    FINALIZAR TRANSMISSÃO
                 </button>
+            </form>
+
+            <!-- Tabela de Cargos -->
+            <div class="mt-14 bg-black/80 rounded-3xl p-8 border border-purple-500/10 shadow-2xl reveal-4">
+                <h4 class="text-center text-[11px] font-black text-purple-500 tracking-[0.7em] mb-8 uppercase">Escalão de Poder</h4>
+                <div class="grid grid-cols-2 gap-6 text-[12px] text-white/80 font-bold">
+                    <div class="flex justify-between border-b border-white/5 pb-3 group">
+                        <span class="group-hover:text-purple-400 transition-colors">MEMBRO</span> 
+                        <span class="text-purple-500 font-black">0-50</span>
+                    </div>
+                    <div class="flex justify-between border-b border-white/5 pb-3 group">
+                        <span class="group-hover:text-purple-400 transition-colors">ADM</span> 
+                        <span class="text-purple-500 font-black">50-120</span>
+                    </div>
+                    <div class="flex justify-between border-b border-white/5 pb-3 group">
+                        <span class="group-hover:text-purple-400 transition-colors">CMDT</span> 
+                        <span class="text-purple-500 font-black">120-220</span>
+                    </div>
+                    <div class="flex justify-between border-b border-white/5 pb-3 group">
+                        <span class="group-hover:text-purple-400 transition-colors">PILAR</span> 
+                        <span class="text-purple-500 font-black">220-350</span>
+                    </div>
+                    <div class="flex justify-between col-span-2 pt-4 text-[10px] opacity-30 font-medium">
+                        <span>RCT: DIVISÃO DE SELEÇÃO</span>
+                        <span>DONO: ALTA LIDERANÇA</span>
+                    </div>
+                </div>
             </div>
+            
+            <div id="statusMsg" class="mt-8 text-center text-xs font-black uppercase tracking-[0.2em] hidden"></div>
+        </div>
+    </div>
 
-            <button type="button" id="enviarBtn" onclick="enviarRelatorio()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded uppercase tracking-widest shadow-lg shadow-green-900/20 active:scale-95 transition-all">
-                Enviar Relatório
-            </button>
-        </form>
-
-        <div id="statusMsg" class="mt-4 text-center text-sm hidden"></div>
+    <!-- VISUALIZADOR DE MÚSICA -->
+    <div class="music-wave" id="music-wave" style="display: none;">
+        <div class="bar" style="animation-duration: 0.5s"></div>
+        <div class="bar" style="animation-duration: 0.8s"></div>
+        <div class="bar" style="animation-duration: 0.6s"></div>
+        <div class="bar" style="animation-duration: 0.9s"></div>
+        <div class="bar" style="animation-duration: 0.7s"></div>
     </div>
 
     <script>
         const WEBHOOK_URL = "https://discord.com/api/webhooks/1479268013814448200/_qhwmgJFg-UXoHGhO_NRX5tXEvFQZyBkoyUZzsMcrRPYk_-W_3kN17TS5k61ULA5h8D_";
 
-        // TABELA DE VALORES RIGOROSA (XP BAIXO)
+        // GERAÇÃO DE PARTÍCULAS
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 40;
+            for (let i = 0; i < particleCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 3 + 1;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}vw`;
+                p.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                p.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // SIMULAÇÃO DE CARREGAMENTO
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loading-text').innerText = "ENCRYPTION READY";
+                document.getElementById('start-btn').style.display = "block";
+            }, 3000);
+        });
+
+        function iniciarSistema() {
+            const music = document.getElementById('bg-music');
+            music.play().catch(e => console.log("Áudio bloqueado"));
+            
+            document.getElementById('loading-screen').style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.visibility = "hidden";
+                document.getElementById('app-content').style.opacity = "1";
+                document.body.style.overflow = "auto";
+                document.getElementById('music-wave').style.display = "flex";
+            }, 1000);
+        }
+
         const VALORES = {
-            "Entrou na família": 1,
-            "Recrutou membro": 2, // Conforme pedido: +2 por recruta
-            "Ficou 30 minutos online": 1,
-            "Organizou evento": 5,
-            "Treinou membro": 2,
-            "Resolveu conflito": 3,
-            "Divulgou a família": 2,
-            "Ajudou membro": 1,
-            "Fez vigilância": 2,
-            "Fez análise": 3,
-            "Aplicou moderação": 3
+            "Recrutar membro": 5,
+            "Check-in": 2,
+            "Reunião/Evento": 5,
+            "Ajudar tarefa": 5,
+            "Resolver tretas": 13,
+            "Ativo da semana": 10,
+            "3 Missões/Dia": 5,
+            "Atividade entre membros": 2
         };
 
         function atualizarInterface() {
@@ -136,20 +419,24 @@
             const valorBase = VALORES[acao] || 0;
             const total = valorBase * qtd;
 
-            // Mostrar preview de XP
             if(acao) {
-                document.getElementById('previewXP').classList.remove('hidden');
+                const preview = document.getElementById('previewXP');
+                preview.classList.remove('hidden');
                 document.getElementById('valorFinalXP').innerText = total;
                 document.getElementById('areaQtd').classList.remove('hidden');
             }
-
-            // Campos específicos
-            document.getElementById('campoExtraRecruta').classList.toggle('hidden', acao !== "Recrutou membro");
         }
 
         function validarUpload() {
             const file = document.getElementById('prova').files[0];
-            if(file) document.getElementById('uploadLabel').innerText = "✅ " + file.name;
+            if(file) {
+                document.getElementById('uploadLabel').innerHTML = `
+                    <span class="text-purple-400 text-3xl mb-2">✅</span>
+                    <span class="text-[11px] font-black text-white">EVIDÊNCIA CRIPTOGRAFADA</span>
+                    <span class="text-[9px] text-white/40 mt-1">${file.name}</span>
+                `;
+                document.getElementById('uploadLabel').style.borderColor = "var(--lux-purple)";
+            }
         }
 
         async function enviarRelatorio() {
@@ -159,42 +446,34 @@
             const form = {
                 nome: document.getElementById('nome').value,
                 id: document.getElementById('id').value,
-                funcao: document.getElementById('funcao').value,
                 acao: document.getElementById('acao').value,
                 qtd: document.getElementById('qtd').value,
-                recrutas: document.getElementById('idNovoMembro').value,
                 arquivo: document.getElementById('prova').files[0]
             };
 
             if(!form.nome || !form.id || !form.acao || !form.arquivo) {
-                alert("Preencha os dados e anexe a prova!");
+                alert("ERRO: O SISTEMA REQUER DADOS COMPLETOS E EVIDÊNCIA FOTOGRÁFICA.");
                 return;
             }
 
             btn.disabled = true;
-            btn.innerText = "ENVIANDO...";
+            btn.innerHTML = '<span class="animate-pulse">SINCRONIZANDO COM O QG...</span>';
 
-            const xpUnitario = VALORES[form.acao];
-            const xpTotal = xpUnitario * form.qtd;
-
+            const xpTotal = VALORES[form.acao] * form.qtd;
             const formData = new FormData();
             
             const embed = {
-                title: "📁 RELATÓRIO DE ATIVIDADE - AUDITORIA XP",
-                color: 15844367, // Dourado
+                title: "💎 TRANSMISSÃO DE ELITE - IMPÉRIO TNT-LUX",
+                color: 11032311,
                 fields: [
-                    { name: "👤 Operador", value: `${form.nome} [ID: ${form.id}]`, inline: true },
-                    { name: "🛡️ Função", value: form.funcao, inline: true },
-                    { name: "📋 Ação Realizada", value: form.acao, inline: false },
-                    { name: "📈 Cálculo de XP", value: `Qtd: ${form.qtd}x | Valor: ${xpUnitario} XP cada\n**Total: +${xpTotal} XP**`, inline: false }
+                    { name: "👑 OPERADOR", value: `**${form.nome.toUpperCase()}**`, inline: true },
+                    { name: "🆔 REGISTRO", value: `ID: ${form.id}`, inline: true },
+                    { name: "🎯 OPERAÇÃO", value: form.acao, inline: false },
+                    { name: "📊 RECOMPENSA", value: `**+${xpTotal} XP** (Lote: ${form.qtd}x)`, inline: false }
                 ],
-                footer: { text: "Protocolo de Progressão Lenta - Família" },
+                footer: { text: "Protocolo TNT-LUX Security" },
                 timestamp: new Date()
             };
-
-            if(form.acao === "Recrutou membro") {
-                embed.fields.push({ name: "🆔 Novos IDs", value: form.recrutas || "Não informado", inline: true });
-            }
 
             formData.append('payload_json', JSON.stringify({ embeds: [embed] }));
             formData.append('file', form.arquivo);
@@ -202,23 +481,24 @@
             try {
                 const res = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
                 if(res.ok) {
-                    status.innerText = "✅ RELATÓRIO ENVIADO COM SUCESSO!";
-                    status.className = "mt-4 text-center text-green-500 font-bold";
+                    status.innerText = "✨ TRANSMISSÃO CONCLUÍDA. PRESTÍGIO RECONHECIDO.";
+                    status.className = "mt-8 text-center text-purple-400 uppercase text-xs font-black animate-bounce";
                     status.classList.remove('hidden');
                     document.getElementById('xpForm').reset();
                     document.getElementById('previewXP').classList.add('hidden');
                     document.getElementById('areaQtd').classList.add('hidden');
+                    document.getElementById('uploadLabel').innerHTML = '<span class="text-4xl mb-3">💎</span><span class="text-[11px] font-black tracking-[0.4em]">CARREGAR EVIDÊNCIA DE ELITE</span>';
+                    document.getElementById('uploadLabel').style.borderColor = "rgba(168, 85, 247, 0.3)";
                 } else { throw new Error(); }
             } catch (e) {
-                status.innerText = "❌ FALHA NO ENVIO!";
-                status.className = "mt-4 text-center text-red-500 font-bold";
+                status.innerText = "❌ FALHA NA TRANSMISSÃO. CONEXÃO INTERROMPIDA.";
+                status.className = "mt-8 text-center text-red-500 uppercase text-xs font-bold";
                 status.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.innerText = "ENVIAR RELATÓRIO";
+                btn.innerText = "FINALIZAR TRANSMISSÃO";
             }
         }
     </script>
 </body>
 </html>
-
